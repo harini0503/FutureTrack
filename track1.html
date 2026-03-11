@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Future Track</title>
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+background:linear-gradient(135deg,#0f4c81,#3fa9f5);
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+overflow:hidden;
+}
+
+.page{
+display:none;
+}
+
+.container{
+background:white;
+padding:40px;
+border-radius:12px;
+width:420px;
+text-align:center;
+box-shadow:0 10px 30px rgba(0,0,0,0.2);
+animation:fadeIn 0.8s;
+}
+
+h1,h2{
+color:#0f4c81;
+}
+
+input,select{
+width:100%;
+padding:10px;
+margin:10px 0;
+border-radius:6px;
+border:1px solid #ccc;
+transition:0.3s;
+}
+
+input:focus,select:focus{
+border-color:#0f4c81;
+box-shadow:0 0 5px #3fa9f5;
+}
+
+button{
+background:#0f4c81;
+color:white;
+border:none;
+padding:12px;
+width:100%;
+border-radius:6px;
+cursor:pointer;
+font-size:15px;
+transition:0.3s;
+}
+
+button:hover{
+background:#3fa9f5;
+transform:scale(1.05);
+}
+
+ul{
+list-style:none;
+padding:0;
+max-height:250px;
+overflow-y:auto;
+}
+
+li{
+background:#f4f7fb;
+margin:12px 0;
+padding:12px;
+border-radius:8px;
+text-align:left;
+animation:slideUp 0.6s;
+transition:0.3s;
+}
+
+li:hover{
+transform:translateY(-5px);
+box-shadow:0 8px 20px rgba(0,0,0,0.2);
+}
+
+.progress{
+width:100%;
+background:#ddd;
+border-radius:20px;
+margin-top:10px;
+}
+
+.progress-bar{
+height:10px;
+width:0%;
+background:#0f4c81;
+border-radius:20px;
+transition:1s;
+}
+
+@keyframes fadeIn{
+from{opacity:0;transform:translateY(30px)}
+to{opacity:1}
+}
+
+@keyframes slideUp{
+from{opacity:0;transform:translateY(20px)}
+to{opacity:1}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- LOGIN PAGE -->
+
+<div class="container page" id="loginPage" style="display:block">
+
+<h1>Future Track</h1>
+<p>Find the Best College for Your Future</p>
+
+<input type="text" id="name" placeholder="Enter Name">
+<input type="text" id="place" placeholder="Enter Place">
+<input type="email" id="email" placeholder="Enter Email">
+
+<button onclick="login()">Start Exploring</button>
+
+</div>
+
+
+
+<!-- CUTOFF PAGE -->
+
+<div class="container page" id="cutoffPage">
+
+<h2>Cutoff Calculator</h2>
+
+<select id="group">
+<option>Engineering</option>
+<option>Medical</option>
+<option>Arts & Science</option>
+</select>
+
+<input type="number" id="maths" placeholder="Maths Marks">
+<input type="number" id="physics" placeholder="Physics Marks">
+<input type="number" id="chemistry" placeholder="Chemistry Marks">
+
+<button onclick="calculateCutoff()">Calculate Cutoff</button>
+
+<h3 id="cutoffResult"></h3>
+
+<div class="progress">
+<div class="progress-bar" id="cutoffBar"></div>
+</div>
+
+<button onclick="goCourse()">Next</button>
+
+</div>
+
+
+
+<!-- COURSE PAGE -->
+
+<div class="container page" id="coursePage">
+
+<h2>Select Stream</h2>
+
+<select id="course">
+
+<option>CSE</option>
+<option>IT</option>
+<option>ECE</option>
+<option>EEE</option>
+<option>Mechanical</option>
+<option>Civil</option>
+<option>Aeronautical</option>
+<option>Biomedical</option>
+<option>BSc Computer Science</option>
+<option>BCA</option>
+<option>BCom</option>
+<option>MBBS</option>
+
+</select>
+
+<h3>Preferred City</h3>
+
+<select id="city">
+
+<option>Chennai</option>
+<option>Coimbatore</option>
+<option>Madurai</option>
+<option>Trichy</option>
+<option>Salem</option>
+<option>Vellore</option>
+
+</select>
+
+<button onclick="showColleges()">Find Colleges</button>
+
+</div>
+
+
+
+<!-- COLLEGE PAGE -->
+
+<div class="container page" id="collegePage">
+
+<h2>Suggested Colleges</h2>
+
+<input type="text" id="search" placeholder="Search College" onkeyup="searchCollege()">
+
+<ul id="collegeList"></ul>
+
+</div>
+
+
+
+<script>
+
+function showPage(id){
+
+document.querySelectorAll(".page").forEach(p=>{
+p.style.display="none"
+})
+
+document.getElementById(id).style.display="block"
+
+}
+
+
+
+function login(){
+
+let name=document.getElementById("name").value
+
+if(name==""){
+alert("Please Enter Name")
+return
+}
+
+showPage("cutoffPage")
+
+}
+
+
+
+function calculateCutoff(){
+
+let m=parseFloat(document.getElementById("maths").value)||0
+let p=parseFloat(document.getElementById("physics").value)||0
+let c=parseFloat(document.getElementById("chemistry").value)||0
+
+let cutoff=(m/2)+(p/4)+(c/4)
+
+document.getElementById("cutoffResult").innerHTML="Your Cutoff : "+cutoff.toFixed(2)
+
+let percent=(cutoff/200)*100
+
+document.getElementById("cutoffBar").style.width=percent+"%"
+
+localStorage.setItem("cutoff",cutoff)
+
+}
+
+
+
+function goCourse(){
+showPage("coursePage")
+}
+
+
+
+function showColleges(){
+
+showPage("collegePage")
+
+loadColleges()
+
+}
+
+
+
+let colleges=[
+
+{name:"Anna University",city:"Chennai",course:"CSE",fees:"₹50k/year",placement:"90%",hostel:"Yes"},
+{name:"SRM University",city:"Chennai",course:"IT",fees:"₹2L/year",placement:"92%",hostel:"Yes"},
+{name:"VIT Vellore",city:"Vellore",course:"CSE",fees:"₹1.9L/year",placement:"95%",hostel:"Yes"},
+{name:"PSG Tech",city:"Coimbatore",course:"Mechanical",fees:"₹75k/year",placement:"88%",hostel:"Yes"},
+{name:"Thiagarajar College",city:"Madurai",course:"Civil",fees:"₹60k/year",placement:"80%",hostel:"Yes"},
+{name:"NIT Trichy",city:"Trichy",course:"ECE",fees:"₹1L/year",placement:"94%",hostel:"Yes"},
+{name:"Sona College",city:"Salem",course:"IT",fees:"₹80k/year",placement:"82%",hostel:"Yes"}
+
+]
+
+
+
+function loadColleges(){
+
+let list=document.getElementById("collegeList")
+list.innerHTML=""
+
+let selectedCity=document.getElementById("city").value
+
+colleges.forEach(college=>{
+
+if(college.city==selectedCity){
+
+let li=document.createElement("li")
+
+li.innerHTML=
+
+"<b>"+college.name+"</b><br>"+
+"City : "+college.city+"<br>"+
+"Course : "+college.course+"<br>"+
+"Fees : "+college.fees+"<br>"+
+"Placement : "+college.placement+"<br>"+
+"Hostel : "+college.hostel
+
+list.appendChild(li)
+
+}
+
+})
+
+}
+
+
+
+function searchCollege(){
+
+let input=document.getElementById("search").value.toLowerCase()
+
+let items=document.querySelectorAll("#collegeList li")
+
+items.forEach(item=>{
+
+if(item.innerText.toLowerCase().includes(input)){
+item.style.display="block"
+}
+else{
+item.style.display="none"
+}
+
+})
+
+}
+
+</script>
+
+</body>
+</html>
